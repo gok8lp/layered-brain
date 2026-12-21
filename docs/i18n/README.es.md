@@ -13,9 +13,11 @@
   <a href="README.hi.md">हिन्दी</a>
 </p>
 
-# layered-brain
+# alioth
 
-[![Tests](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml)
+> **alioth**: Layered memory for CLI coding agents. Named after the brightest star of Ursa Major.
+
+[![Tests](https://github.com/gok8lp/alioth/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/alioth/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)](../ARCHITECTURE.md)
@@ -34,7 +36,7 @@ Los agentes de programación comparten tres fallos recurrentes cuando se usan en
 2. **Las ventanas de contexto se saturan.** Las salidas de herramientas y los archivos extensos de traspaso consumen el presupuesto de tokens hasta que el modelo pierde el hilo de la tarea real.
 3. **Las notas se degradan.** Los vaults de Markdown acumulan pasos obsoletos, datos contradictorios y afirmaciones sin fuente en los que ni humanos ni agentes pueden confiar.
 
-`layered-brain` trata dos pequeños archivos Markdown de traspaso —`Topics.md` (temas activos como tarjetas `### Title` bajo `## Active Topics`) y `Sessions.md` (tarjetas de sesión con el formato `## YYYY-MM-DD HH:MM · label · id`)— como memoria de trabajo acotada («RAM»), mientras archiva el historial, registra hechos bitemporales, puntúa la relevancia y aísla en disco el contexto de los subagentes.
+`alioth` trata dos pequeños archivos Markdown de traspaso —`Topics.md` (temas activos como tarjetas `### Title` bajo `## Active Topics`) y `Sessions.md` (tarjetas de sesión con el formato `## YYYY-MM-DD HH:MM · label · id`)— como memoria de trabajo acotada («RAM»), mientras archiva el historial, registra hechos bitemporales, puntúa la relevancia y aísla en disco el contexto de los subagentes.
 
 > Los vaults antiguos con una carpeta `Companion` y `Threads.md` / `Last-Session.md` siguen funcionando sin cambios; los nombres antiguos se detectan y se conservan.
 
@@ -117,8 +119,8 @@ Más allá de la capa de memoria, la misma CLI incluye seis herramientas operati
 Prueba la CLI con el vault ficticio incluido ([demo/README.md](../../demo/README.md)) sin tocar ninguna nota real:
 
 ```sh
-git clone https://github.com/gok8lp/layered-brain.git
-cd layered-brain
+git clone https://github.com/gok8lp/alioth.git
+cd alioth
 ./install.sh
 HAFIZA_VAULT=$PWD/demo hafiza map
 ```
@@ -140,8 +142,8 @@ HAFIZA_VAULT=$PWD/demo hafiza handoff worker "review backup"
 Requisitos: Python 3.10+ (solo biblioteca estándar, cero paquetes pip).
 
 ```sh
-git clone https://github.com/gok8lp/layered-brain.git
-cd layered-brain
+git clone https://github.com/gok8lp/alioth.git
+cd alioth
 ./install.sh --vault ~/notes [--systemd] [--claude-hooks]
 ```
 

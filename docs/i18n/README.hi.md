@@ -13,9 +13,11 @@
   <strong>हिन्दी</strong>
 </p>
 
-# layered-brain
+# alioth
 
-[![Tests](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml)
+> **alioth**: Layered memory for CLI coding agents. Named after the brightest star of Ursa Major.
+
+[![Tests](https://github.com/gok8lp/alioth/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/alioth/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)](../../docs/ARCHITECTURE.md)
@@ -34,7 +36,7 @@ CLI कोडिंग एजेंटों के लिए सादे Markd
 2. **कॉन्टेक्स्ट विंडो भर जाती है।** टूल आउटपुट और लंबी हैंड-ऑफ़ फ़ाइलें टोकन बजट को खपाती रहती हैं, जिससे मॉडल असल काम की दिशा खो बैठता है।
 3. **नोट्स पुराने और बेकार हो जाते हैं।** Markdown वॉल्ट में पुराने हो चुके चरण, परस्पर विरोधी तथ्य और बिना स्रोत वाले दावे जमा हो जाते हैं, जिन पर न तो इंसान और न ही एजेंट भरोसा कर सकते हैं।
 
-`layered-brain` दो छोटी Markdown हैंड-ऑफ़ फ़ाइलों—`Topics.md` (`## Active Topics` के अंतर्गत `### Title` कार्ड के रूप में सक्रिय विषय) और `Sessions.md` (`## YYYY-MM-DD HH:MM · label · id` के रूप में सेशन कार्ड)—को सीमित वर्किंग मेमोरी ("RAM") की तरह संभालता है, जबकि इतिहास को आर्काइव करने, बाइ-टेम्पोरल तथ्यों को ट्रैक करने, प्रासंगिकता स्कोर करने और सब-एजेंट कॉन्टेक्स्ट को अलग रखने का काम डिस्क पर करता है।
+`alioth` दो छोटी Markdown हैंड-ऑफ़ फ़ाइलों—`Topics.md` (`## Active Topics` के अंतर्गत `### Title` कार्ड के रूप में सक्रिय विषय) और `Sessions.md` (`## YYYY-MM-DD HH:MM · label · id` के रूप में सेशन कार्ड)—को सीमित वर्किंग मेमोरी ("RAM") की तरह संभालता है, जबकि इतिहास को आर्काइव करने, बाइ-टेम्पोरल तथ्यों को ट्रैक करने, प्रासंगिकता स्कोर करने और सब-एजेंट कॉन्टेक्स्ट को अलग रखने का काम डिस्क पर करता है।
 
 > `Companion` फ़ोल्डर और `Threads.md` / `Last-Session.md` वाले पुराने vault बिना बदलाव के काम करते रहते हैं; पुराने नाम पहचाने और बनाए रखे जाते हैं।
 
@@ -117,8 +119,8 @@ flowchart TB
 किसी भी वास्तविक नोट को छुए बिना साथ दिए गए काल्पनिक वॉल्ट ([demo/README.md](../../demo/README.md)) पर CLI आज़माएँ:
 
 ```sh
-git clone https://github.com/gok8lp/layered-brain.git
-cd layered-brain
+git clone https://github.com/gok8lp/alioth.git
+cd alioth
 ./install.sh
 HAFIZA_VAULT=$PWD/demo hafiza map
 ```
@@ -140,8 +142,8 @@ HAFIZA_VAULT=$PWD/demo hafiza handoff worker "review backup"
 आवश्यकताएँ: Python 3.10+ (केवल स्टैंडर्ड लाइब्रेरी, कोई pip पैकेज नहीं)।
 
 ```sh
-git clone https://github.com/gok8lp/layered-brain.git
-cd layered-brain
+git clone https://github.com/gok8lp/alioth.git
+cd alioth
 ./install.sh --vault ~/notes [--systemd] [--claude-hooks]
 ```
 

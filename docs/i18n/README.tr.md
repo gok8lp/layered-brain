@@ -13,9 +13,11 @@
   <a href="README.hi.md">हिन्दी</a>
 </p>
 
-# layered-brain
+# alioth
 
-[![Tests](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml)
+> **alioth**: CLI kodlama ajanları için katmanlı hafıza. Adını Büyük Ayı'nın en parlak yıldızı alır.
+
+[![Tests](https://github.com/gok8lp/alioth/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/alioth/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)](../ARCHITECTURE.md)
@@ -34,7 +36,7 @@ Kodlama ajanlarını haftalarca gerçek projede kullanınca üç sorun hep tekra
 2. **Bağlam dolar.** Araç çıktıları ve uzun devir dosyaları token bütçesini yer; model asıl işi kaybeder.
 3. **Notlar çürür.** Not klasöründe eskimiş adımlar, çelişen bilgiler ve kaynaksız iddialar birikir; ne insan ne ajan bunlara güvenebilir.
 
-`layered-brain` iki küçük devir dosyasını, `Topics.md` (`## Active Topics` altında `### Başlık` kartları olarak açık konular) ve `Sessions.md` (`## YYYY-AA-GG SS:DD · etiket · kimlik` oturum kartları), sınırlı bir çalışma belleği yani "RAM" gibi yönetir. Geçmişi arşive taşır, olguları geçerlilik tarihleriyle tutar, önem puanı verir ve alt ajanların bağlamını diske yalıtır.
+`alioth` iki küçük devir dosyasını, `Topics.md` (`## Active Topics` altında `### Başlık` kartları olarak açık konular) ve `Sessions.md` (`## YYYY-AA-GG SS:DD · etiket · kimlik` oturum kartları), sınırlı bir çalışma belleği yani "RAM" gibi yönetir. Geçmişi arşive taşır, olguları geçerlilik tarihleriyle tutar, önem puanı verir ve alt ajanların bağlamını diske yalıtır.
 
 > `Companion` klasörü ve `Threads.md` / `Last-Session.md` kullanan eski vault'lar değişiklik gerekmeden çalışır; eski adlar algılanır ve korunur.
 
@@ -117,8 +119,8 @@ Aynı komut, çok ajanlı günlük iş için altı araç daha içerir:
 Gerçek notlarına dokunmadan, depodaki hayali vault ile ([demo/README.md](../../demo/README.md)):
 
 ```sh
-git clone https://github.com/gok8lp/layered-brain.git
-cd layered-brain
+git clone https://github.com/gok8lp/alioth.git
+cd alioth
 ./install.sh
 HAFIZA_VAULT=$PWD/demo hafiza map
 ```
@@ -140,8 +142,8 @@ HAFIZA_VAULT=$PWD/demo hafiza handoff worker "review backup"
 Gereken: Python 3.10+ (yalnız standart kütüphane, hiç pip paketi yok).
 
 ```sh
-git clone https://github.com/gok8lp/layered-brain.git
-cd layered-brain
+git clone https://github.com/gok8lp/alioth.git
+cd alioth
 ./install.sh --vault ~/notlar [--systemd] [--claude-hooks]
 ```
 

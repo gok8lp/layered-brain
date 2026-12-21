@@ -13,9 +13,11 @@
   <a href="README.hi.md">हिन्दी</a>
 </p>
 
-# layered-brain
+# alioth
 
-[![Tests](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml)
+> **alioth**: Layered memory for CLI coding agents. Named after the brightest star of Ursa Major.
+
+[![Tests](https://github.com/gok8lp/alioth/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/alioth/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)](../ARCHITECTURE.md)
@@ -34,7 +36,7 @@
 2. **Контекстное окно забивается.** Вывод инструментов и разросшиеся файлы передачи контекста съедают бюджет токенов, пока модель не теряет нить текущей задачи.
 3. **Заметки деградируют.** В Markdown-хранилищах копятся неактуальные шаги, противоречивые факты и утверждения без источников, которым уже не могут доверять ни люди, ни агенты.
 
-`layered-brain` использует два компактных Markdown-файла передачи контекста — `Topics.md` (активные темы в виде карточек `### Title` внутри раздела `## Active Topics`) и `Sessions.md` (карточки сессий вида `## YYYY-MM-DD HH:MM · label · id`) — как ограниченную оперативную память («RAM»), а на диске архивирует историю, ведёт битемпоральный учёт фактов, оценивает релевантность и изолирует контекст для субагентов.
+`alioth` использует два компактных Markdown-файла передачи контекста — `Topics.md` (активные темы в виде карточек `### Title` внутри раздела `## Active Topics`) и `Sessions.md` (карточки сессий вида `## YYYY-MM-DD HH:MM · label · id`) — как ограниченную оперативную память («RAM»), а на диске архивирует историю, ведёт битемпоральный учёт фактов, оценивает релевантность и изолирует контекст для субагентов.
 
 > Старые хранилища с папкой `Companion` и файлами `Threads.md` / `Last-Session.md` работают без изменений; старые имена распознаются и сохраняются.
 
@@ -117,8 +119,8 @@ flowchart TB
 Опробуйте CLI на встроенном демонстрационном хранилище ([demo/README.md](../../demo/README.md)), не затрагивая свои реальные заметки:
 
 ```sh
-git clone https://github.com/gok8lp/layered-brain.git
-cd layered-brain
+git clone https://github.com/gok8lp/alioth.git
+cd alioth
 ./install.sh
 HAFIZA_VAULT=$PWD/demo hafiza map
 ```
@@ -140,8 +142,8 @@ HAFIZA_VAULT=$PWD/demo hafiza handoff worker "review backup"
 Требования: Python 3.10+ (только стандартная библиотека, ни одного пакета из pip).
 
 ```sh
-git clone https://github.com/gok8lp/layered-brain.git
-cd layered-brain
+git clone https://github.com/gok8lp/alioth.git
+cd alioth
 ./install.sh --vault ~/notes [--systemd] [--claude-hooks]
 ```
 

@@ -13,9 +13,11 @@
   <a href="README.hi.md">हिन्दी</a>
 </p>
 
-# layered-brain
+# alioth
 
-[![Tests](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml)
+> **alioth**: Layered memory for CLI coding agents. Named after the brightest star of Ursa Major.
+
+[![Tests](https://github.com/gok8lp/alioth/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/alioth/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)](../../docs/ARCHITECTURE.md)
@@ -34,7 +36,7 @@ Utilisés pendant plusieurs semaines sur de vrais projets, les agents de dévelo
 2. **Les fenêtres de contexte saturent.** Les sorties d'outils et les longs fichiers de relais consomment le budget de jetons jusqu'à ce que le modèle perde le fil de la tâche principale.
 3. **Les notes se dégradent.** Les coffres Markdown accumulent des étapes obsolètes, des faits contradictoires et des affirmations non sourcées auxquels ni les humains ni les agents ne peuvent se fier.
 
-`layered-brain` traite deux petits fichiers de relais Markdown — `Topics.md` (sujets actifs sous forme de cartes `### Title` dans `## Active Topics`) et `Sessions.md` (cartes de session au format `## YYYY-MM-DD HH:MM · label · id`) — comme une mémoire vive bornée (« RAM »), tout en archivant l'historique sur disque, en suivant des faits bitemporels, en calculant des scores de pertinence et en isolant le contexte des sous-agents.
+`alioth` traite deux petits fichiers de relais Markdown — `Topics.md` (sujets actifs sous forme de cartes `### Title` dans `## Active Topics`) et `Sessions.md` (cartes de session au format `## YYYY-MM-DD HH:MM · label · id`) — comme une mémoire vive bornée (« RAM »), tout en archivant l'historique sur disque, en suivant des faits bitemporels, en calculant des scores de pertinence et en isolant le contexte des sous-agents.
 
 > Les anciens vaults avec un dossier `Companion` et `Threads.md` / `Last-Session.md` continuent de fonctionner sans changement ; les anciens noms sont détectés et conservés.
 
@@ -117,8 +119,8 @@ Au-delà de la couche de mémoire, la même CLI embarque six outils opérationne
 Essayez la CLI sur le coffre fictif fourni ([demo/README.md](../../demo/README.md)) sans toucher à aucune de vos vraies notes :
 
 ```sh
-git clone https://github.com/gok8lp/layered-brain.git
-cd layered-brain
+git clone https://github.com/gok8lp/alioth.git
+cd alioth
 ./install.sh
 HAFIZA_VAULT=$PWD/demo hafiza map
 ```
@@ -140,8 +142,8 @@ HAFIZA_VAULT=$PWD/demo hafiza handoff worker "review backup"
 Prérequis : Python 3.10+ (bibliothèque standard uniquement, aucun paquet pip).
 
 ```sh
-git clone https://github.com/gok8lp/layered-brain.git
-cd layered-brain
+git clone https://github.com/gok8lp/alioth.git
+cd alioth
 ./install.sh --vault ~/notes [--systemd] [--claude-hooks]
 ```
 

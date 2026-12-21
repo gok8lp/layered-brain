@@ -1,6 +1,6 @@
 # Demo Vault
 
-This folder is a self-contained, fictional English Markdown vault for trying `layered-brain` (`hafiza`) without exposing real notes.
+This folder is a self-contained, fictional English Markdown vault for trying `alioth` (`hafiza`) without exposing real notes.
 
 ## Contents
 

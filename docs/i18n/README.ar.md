@@ -1,8 +1,10 @@
 [English](../../README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md) · [Español](README.es.md) · [Français](README.fr.md) · [Português](README.pt-BR.md) · [Русский](README.ru.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **العربية** · [हिन्दी](README.hi.md)
 
-# layered-brain
+# alioth
 
-[![Tests](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml)
+> **alioth**: Layered memory for CLI coding agents. Named after the brightest star of Ursa Major.
+
+[![Tests](https://github.com/gok8lp/alioth/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/alioth/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)](../ARCHITECTURE.md)
@@ -21,7 +23,7 @@
 2. **نوافذ السياق تمتلئ.** تستهلك مخرجات الأدوات وملفات التسليم الطويلة ميزانية التوكنات حتى يفقد النموذج تركيزه على المهمة الفعلية.
 3. **الملاحظات تتقادم وتفسد.** تتراكم في مخازن Markdown خطوات متجاوَزة، وحقائق متضاربة، وادعاءات بلا مصدر لا يمكن للبشر ولا للوكلاء الوثوق بها.
 
-يتعامل `layered-brain` مع ملفَّي تسليم صغيرين بصيغة Markdown — وهما `Topics.md` (المواضيع النشطة على هيئة بطاقات `### Title` تحت قسم `## Active Topics`) و`Sessions.md` (بطاقات الجلسات بصيغة `## YYYY-MM-DD HH:MM · label · id`) — بوصفهما ذاكرة عمل محدودة السعة («RAM»)، بينما يتولى على القرص أرشفة السجل التاريخي، وتتبع الحقائق ثنائية الزمن، وتقييم الأهمية، وعزل سياق الوكلاء الفرعيين.
+يتعامل `alioth` مع ملفَّي تسليم صغيرين بصيغة Markdown — وهما `Topics.md` (المواضيع النشطة على هيئة بطاقات `### Title` تحت قسم `## Active Topics`) و`Sessions.md` (بطاقات الجلسات بصيغة `## YYYY-MM-DD HH:MM · label · id`) — بوصفهما ذاكرة عمل محدودة السعة («RAM»)، بينما يتولى على القرص أرشفة السجل التاريخي، وتتبع الحقائق ثنائية الزمن، وتقييم الأهمية، وعزل سياق الوكلاء الفرعيين.
 
 > المخازن القديمة التي تستخدم مجلد `Companion` مع `Threads.md` / `Last-Session.md` تبقى تعمل دون تغيير؛ تُكتشف الأسماء القديمة وتُحفظ.
 
@@ -104,8 +106,8 @@ flowchart TB
 جرِّب الأداة على المخزن التجريبي المرفق ([demo/README.md](../../demo/README.md)) دون المساس بأي من ملاحظاتك الحقيقية:
 
 ```sh
-git clone https://github.com/gok8lp/layered-brain.git
-cd layered-brain
+git clone https://github.com/gok8lp/alioth.git
+cd alioth
 ./install.sh
 HAFIZA_VAULT=$PWD/demo hafiza map
 ```
@@ -127,8 +129,8 @@ HAFIZA_VAULT=$PWD/demo hafiza handoff worker "review backup"
 المتطلبات: Python 3.10+ (المكتبة القياسية فقط، دون أي حزم خارجية عبر pip).
 
 ```sh
-git clone https://github.com/gok8lp/layered-brain.git
-cd layered-brain
+git clone https://github.com/gok8lp/alioth.git
+cd alioth
 ./install.sh --vault ~/notes [--systemd] [--claude-hooks]
 ```
 

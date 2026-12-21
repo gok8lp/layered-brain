@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# layered-brain installer. Idempotent; touches only the paths printed below.
+# alioth installer. Idempotent; touches only the paths printed below.
 # Usage: ./install.sh [--vault DIR] [--systemd] [--claude-hooks] [--uninstall]
 set -eu
 SRC=$(cd "$(dirname "$0")" && pwd)

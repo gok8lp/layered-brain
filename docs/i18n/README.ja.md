@@ -13,9 +13,11 @@
   <a href="README.hi.md">हिन्दी</a>
 </p>
 
-# layered-brain
+# alioth
 
-[![Tests](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml)
+> **alioth**: Layered memory for CLI coding agents. Named after the brightest star of Ursa Major.
+
+[![Tests](https://github.com/gok8lp/alioth/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/alioth/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)](../ARCHITECTURE.md)
@@ -34,7 +36,7 @@ Claude Code、Codex、Gemini/Antigravity のほか、Obsidian などの Markdown
 2. **コンテキストウィンドウが溢れる。** ツール出力や肥大化した引き継ぎファイルがトークン予算を圧迫し、やがてモデルが本来のタスクを見失います。
 3. **ノートが陳腐化する。** すでに置き換わった手順、矛盾する事実、出典不明の記述が Markdown Vault に蓄積し、人間にもエージェントにも信頼できなくなります。
 
-`layered-brain` は、2 つの小さな引き継ぎ用 Markdown ファイル——`Topics.md`（`## Active Topics` 配下に `### Title` カードとして進行中のトピックを管理）と `Sessions.md`（`## YYYY-MM-DD HH:MM · label · id` 形式のセッションカード）——を容量制限付きのワーキングメモリ（「RAM」）として扱い、履歴のアーカイブ、バイテンポラル（二時制）な事実の追跡、関連度スコアリング、サブエージェント向けのコンテキスト分離をディスク側で担います。
+`alioth` は、2 つの小さな引き継ぎ用 Markdown ファイル——`Topics.md`（`## Active Topics` 配下に `### Title` カードとして進行中のトピックを管理）と `Sessions.md`（`## YYYY-MM-DD HH:MM · label · id` 形式のセッションカード）——を容量制限付きのワーキングメモリ（「RAM」）として扱い、履歴のアーカイブ、バイテンポラル（二時制）な事実の追跡、関連度スコアリング、サブエージェント向けのコンテキスト分離をディスク側で担います。
 
 > `Companion` フォルダと `Threads.md` / `Last-Session.md` を使う旧来の vault も変更なしで動作します。旧名は自動検出され、そのまま使われます。
 
@@ -117,8 +119,8 @@ flowchart TB
 同梱されている架空のデモ用 Vault（[demo/README.md](../../demo/README.md)）を使えば、手元の実ノートに一切触れずに CLI を試せます。
 
 ```sh
-git clone https://github.com/gok8lp/layered-brain.git
-cd layered-brain
+git clone https://github.com/gok8lp/alioth.git
+cd alioth
 ./install.sh
 HAFIZA_VAULT=$PWD/demo hafiza map
 ```
@@ -140,8 +142,8 @@ HAFIZA_VAULT=$PWD/demo hafiza handoff worker "review backup"
 要件：Python 3.10 以上（標準ライブラリのみ、pip パッケージ不要）。
 
 ```sh
-git clone https://github.com/gok8lp/layered-brain.git
-cd layered-brain
+git clone https://github.com/gok8lp/alioth.git
+cd alioth
 ./install.sh --vault ~/notes [--systemd] [--claude-hooks]
 ```
 

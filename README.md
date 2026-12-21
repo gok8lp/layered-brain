@@ -13,9 +13,11 @@
   <a href="docs/i18n/README.hi.md">हिन्दी</a>
 </p>
 
-# layered-brain
+# alioth
 
-[![Tests](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml)
+> **alioth**: Layered memory for CLI coding agents. Named after the brightest star of Ursa Major.
+
+[![Tests](https://github.com/gok8lp/alioth/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/alioth/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)](docs/ARCHITECTURE.md)
@@ -34,7 +36,7 @@ Coding agents share three recurring failure modes when used on real projects ove
 2. **Context windows fill.** Tool outputs and long hand-off files consume token budget until the model loses track of the actual task.
 3. **Notes rot.** Markdown vaults accumulate superseded steps, conflicting facts, and unsourced claims that neither humans nor agents can trust.
 
-`layered-brain` treats two small Markdown hand-off files in the vault's memory folder (`memory/`)—`Topics.md` (topic cards as `### Title` under `## Active Topics`) and `Sessions.md` (session cards as `## YYYY-MM-DD HH:MM · label · id`)—as bounded working memory ("RAM"), while archiving history, tracking bi-temporal facts, scoring relevance, and isolating subagent context on disk.
+`alioth` treats two small Markdown hand-off files in the vault's memory folder (`memory/`)—`Topics.md` (topic cards as `### Title` under `## Active Topics`) and `Sessions.md` (session cards as `## YYYY-MM-DD HH:MM · label · id`)—as bounded working memory ("RAM"), while archiving history, tracking bi-temporal facts, scoring relevance, and isolating subagent context on disk.
 
 > Older vaults that use a `Companion` folder with `Threads.md` / `Last-Session.md` still work unchanged; the legacy names are detected and kept.
 
@@ -118,8 +120,8 @@ Beyond the memory layer, the same CLI ships seven operational tools built for mu
 Try the CLI on the included fictional vault ([demo/README.md](demo/README.md)) without touching any real notes:
 
 ```sh
-git clone https://github.com/gok8lp/layered-brain.git
-cd layered-brain
+git clone https://github.com/gok8lp/alioth.git
+cd alioth
 ./install.sh
 HAFIZA_VAULT=$PWD/demo hafiza map
 ```
@@ -141,8 +143,8 @@ HAFIZA_VAULT=$PWD/demo hafiza handoff worker "review backup"
 Requirements: Python 3.10+ (standard library only, zero pip packages).
 
 ```sh
-git clone https://github.com/gok8lp/layered-brain.git
-cd layered-brain
+git clone https://github.com/gok8lp/alioth.git
+cd alioth
 ./install.sh --vault ~/notes [--systemd] [--claude-hooks]
 ```
 
@@ -197,12 +199,12 @@ args = ["/home/me/.local/share/layered-agent-memory/mcp/brain_mcp.py"]
 }
 ```
 
-### Semantic search with server-index-rag
+### Semantic search with merak
 
-[server-index-rag](https://github.com/gok8lp/server-index-rag) searches by meaning with local [Ollama](https://ollama.com) embeddings. Index your vault once, then put the search command into `~/.config/hafiza/env`:
+[merak](https://github.com/gok8lp/merak) searches by meaning with local [Ollama](https://ollama.com) embeddings. Index your vault once, then put the search command into `~/.config/hafiza/env`:
 
 ```sh
-git clone https://github.com/gok8lp/server-index-rag.git && cd server-index-rag
+git clone https://github.com/gok8lp/merak.git && cd merak
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python sunucu_rag.py --db ~/.local/share/brain-rag.sqlite3 --no-ollama-baslat guncelle --kok ~/notes
 echo "HAFIZA_RAG_KOMUT=$PWD/.venv/bin/python $PWD/sunucu_rag.py --db $HOME/.local/share/brain-rag.sqlite3 --no-ollama-baslat ara" >> ~/.config/hafiza/env
@@ -216,7 +218,7 @@ Anlamca yakın notlar (RAG, olgu değil, kaynağı kontrol et):
 - vault/memory/Topics.md#2: backoff (`30s` base). - **Next step:** Wire `WorkManager` periodic constraint ...
 ```
 
-The first line means "related notes (RAG, not facts, check the source)". `Topics.md#2` is the part of the file that holds the backup card; the preview shows how that part begins. This run used the offline stand-in model from server-index-rag's `examples/`, which matches words, not meaning. Results with a real embedding model will differ.
+The first line means "related notes (RAG, not facts, check the source)". `Topics.md#2` is the part of the file that holds the backup card; the preview shows how that part begins. This run used the offline stand-in model from merak's `examples/`, which matches words, not meaning. Results with a real embedding model will differ.
 
 ---
 

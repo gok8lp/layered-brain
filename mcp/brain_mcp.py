@@ -91,7 +91,7 @@ def respond(message: object) -> dict | None:
         return _result(mid, {
             "protocolVersion": asked if asked in PROTOCOLS else PROTOCOLS[0],
             "capabilities": {"tools": {}},
-            "serverInfo": {"name": "layered-brain", "version": "0.3.0"},
+            "serverInfo": {"name": "alioth", "version": "0.3.0"},
             "instructions": INSTRUCTIONS,
         })
     if method == "ping":
