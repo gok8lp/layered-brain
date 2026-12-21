@@ -13,9 +13,9 @@
   <a href="README.hi.md">हिन्दी</a>
 </p>
 
-# layered-agent-memory
+# layered-brain
 
-[![Tests](https://github.com/gok8lp/layered-agent-memory/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/layered-agent-memory/actions/workflows/test.yml)
+[![Tests](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)](../ARCHITECTURE.md)
@@ -34,7 +34,7 @@
 2. **上下文窗口爆满。** 工具输出和冗长的交接文件不断吞噬 token 预算，最终导致模型偏离真正的任务。
 3. **笔记腐化。** Markdown 知识库里会越积越多已被取代的步骤、相互矛盾的事实以及缺乏出处的断言，人和智能体都无从信任。
 
-`layered-agent-memory` 将两个精简的 Markdown 交接文件——`Topics.md`（在 `## Active Topics` 下以 `### Title` 卡片记录活跃议题）和 `Sessions.md`（以 `## YYYY-MM-DD HH:MM · label · id` 记录会话卡片）——视作容量受控的工作记忆（“RAM”），同时在磁盘上完成历史归档、双时态事实追踪、相关性评分以及子智能体上下文隔离。
+`layered-brain` 将两个精简的 Markdown 交接文件——`Topics.md`（在 `## Active Topics` 下以 `### Title` 卡片记录活跃议题）和 `Sessions.md`（以 `## YYYY-MM-DD HH:MM · label · id` 记录会话卡片）——视作容量受控的工作记忆（“RAM”），同时在磁盘上完成历史归档、双时态事实追踪、相关性评分以及子智能体上下文隔离。
 
 > 使用 `Companion` 文件夹及 `Threads.md` / `Last-Session.md` 的旧 vault 无需改动即可继续使用；旧名称会被自动识别并保留。
 
@@ -117,8 +117,8 @@ flowchart TB
 使用自带的虚构示例知识库（[demo/README.md](../../demo/README.md)）体验 CLI，完全不会触碰你的真实笔记：
 
 ```sh
-git clone https://github.com/gok8lp/layered-agent-memory.git
-cd layered-agent-memory
+git clone https://github.com/gok8lp/layered-brain.git
+cd layered-brain
 ./install.sh
 HAFIZA_VAULT=$PWD/demo hafiza map
 ```
@@ -140,8 +140,8 @@ HAFIZA_VAULT=$PWD/demo hafiza handoff worker "review backup"
 环境要求：Python 3.10+（仅依赖标准库，零 pip 第三方包）。
 
 ```sh
-git clone https://github.com/gok8lp/layered-agent-memory.git
-cd layered-agent-memory
+git clone https://github.com/gok8lp/layered-brain.git
+cd layered-brain
 ./install.sh --vault ~/notes [--systemd] [--claude-hooks]
 ```
 

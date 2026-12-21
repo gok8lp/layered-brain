@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 — 2026-12-21
+
+- The repository is now called `layered-brain` (before: `layered-agent-memory`). Old GitHub links redirect. The command is still `hafiza`, and the install folder is still `~/.local/share/layered-agent-memory`, so existing hooks and timers keep working.
+
 ## 0.2.0 — 2026-12-21
 
 Synced with the version used daily. Most fixes come from a hard multi-agent test run on a real vault.

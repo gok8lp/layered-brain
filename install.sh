@@ -1,8 +1,9 @@
 #!/usr/bin/env sh
-# layered-agent-memory installer. Idempotent; touches only the paths printed below.
+# layered-brain installer. Idempotent; touches only the paths printed below.
 # Usage: ./install.sh [--vault DIR] [--systemd] [--claude-hooks] [--uninstall]
 set -eu
 SRC=$(cd "$(dirname "$0")" && pwd)
+# The folder keeps the old project name, because the hooks and timers of existing installs point to it.
 DEST="$HOME/.local/share/layered-agent-memory"
 BIN="$HOME/.local/bin/hafiza"
 CONF="$HOME/.config/hafiza/env"

@@ -13,9 +13,9 @@
   <a href="README.hi.md">हिन्दी</a>
 </p>
 
-# layered-agent-memory
+# layered-brain
 
-[![Tests](https://github.com/gok8lp/layered-agent-memory/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/layered-agent-memory/actions/workflows/test.yml)
+[![Tests](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)](../../docs/ARCHITECTURE.md)
@@ -34,7 +34,7 @@ Beim Einsatz in realen Projekten über mehrere Wochen hinweg zeigen Coding-Agent
 2. **Kontextfenster laufen voll.** Tool-Ausgaben und lange Übergabedateien zehren das Token-Budget auf, bis das Modell die eigentliche Aufgabe aus den Augen verliert.
 3. **Notizen veralten.** In Markdown-Vaults sammeln sich überholte Schritte, widersprüchliche Fakten und unbelegte Behauptungen an, denen weder Mensch noch Agent vertrauen können.
 
-`layered-agent-memory` behandelt zwei kompakte Markdown-Übergabedateien – `Topics.md` (aktive Themen als `### Title`-Karten unter `## Active Topics`) und `Sessions.md` (Sitzungskarten als `## YYYY-MM-DD HH:MM · label · id`) – als begrenzten Arbeitsspeicher („RAM“), während Verläufe archiviert, bitemporale Fakten verfolgt, Relevanz bewertet und Subagenten-Kontexte auf der Festplatte isoliert werden.
+`layered-brain` behandelt zwei kompakte Markdown-Übergabedateien – `Topics.md` (aktive Themen als `### Title`-Karten unter `## Active Topics`) und `Sessions.md` (Sitzungskarten als `## YYYY-MM-DD HH:MM · label · id`) – als begrenzten Arbeitsspeicher („RAM“), während Verläufe archiviert, bitemporale Fakten verfolgt, Relevanz bewertet und Subagenten-Kontexte auf der Festplatte isoliert werden.
 
 > Ältere Vaults mit einem `Companion`-Ordner und `Threads.md` / `Last-Session.md` funktionieren unverändert weiter; die alten Namen werden erkannt und beibehalten.
 
@@ -117,8 +117,8 @@ Eine Aufschlüsselung nach Modulen und Datendateien findet sich in [docs/ARCHITE
 Teste die CLI direkt mit dem mitgelieferten fiktiven Vault ([demo/README.md](../../demo/README.md)), ohne echte Notizen anzurühren:
 
 ```sh
-git clone https://github.com/gok8lp/layered-agent-memory.git
-cd layered-agent-memory
+git clone https://github.com/gok8lp/layered-brain.git
+cd layered-brain
 ./install.sh
 HAFIZA_VAULT=$PWD/demo hafiza map
 ```
@@ -140,8 +140,8 @@ HAFIZA_VAULT=$PWD/demo hafiza handoff worker "review backup"
 Voraussetzungen: Python 3.10+ (ausschließlich Standardbibliothek, null pip-Pakete).
 
 ```sh
-git clone https://github.com/gok8lp/layered-agent-memory.git
-cd layered-agent-memory
+git clone https://github.com/gok8lp/layered-brain.git
+cd layered-brain
 ./install.sh --vault ~/notes [--systemd] [--claude-hooks]
 ```
 

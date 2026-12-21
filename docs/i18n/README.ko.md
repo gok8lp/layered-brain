@@ -13,9 +13,9 @@
   <a href="README.hi.md">हिन्दी</a>
 </p>
 
-# layered-agent-memory
+# layered-brain
 
-[![Tests](https://github.com/gok8lp/layered-agent-memory/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/layered-agent-memory/actions/workflows/test.yml)
+[![Tests](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml/badge.svg)](https://github.com/gok8lp/layered-brain/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)](../../docs/ARCHITECTURE.md)
@@ -34,7 +34,7 @@ Claude Code, Codex, Gemini/Antigravity를 비롯해 Markdown 볼트(Obsidian 등
 2. **컨텍스트 윈도우가 금세 꽉 찹니다.** 도구 출력과 길어진 인수인계 파일이 토큰 예산을 잠식하다 보면, 모델이 실제 작업의 맥락을 놓치게 됩니다.
 3. **노트가 썩어갑니다.** Markdown 볼트에는 이미 대체된 단계, 서로 충돌하는 사실, 출처 없는 주장이 쌓여 사람도 에이전트도 신뢰할 수 없게 됩니다.
 
-`layered-agent-memory`는 두 개의 작은 Markdown 인수인계 파일—`Topics.md`(`## Active Topics` 아래 `### Title` 카드 형태의 활성 주제)와 `Sessions.md`(`## YYYY-MM-DD HH:MM · label · id` 형태의 세션 카드)—을 용량이 제한된 작업 메모리("RAM")로 다룹니다. 동시에 이력 아카이브, 이중 시간(bi-temporal) 사실 추적, 관련성 점수 산정, 서브에이전트 컨텍스트 격리는 디스크에서 처리합니다.
+`layered-brain`는 두 개의 작은 Markdown 인수인계 파일—`Topics.md`(`## Active Topics` 아래 `### Title` 카드 형태의 활성 주제)와 `Sessions.md`(`## YYYY-MM-DD HH:MM · label · id` 형태의 세션 카드)—을 용량이 제한된 작업 메모리("RAM")로 다룹니다. 동시에 이력 아카이브, 이중 시간(bi-temporal) 사실 추적, 관련성 점수 산정, 서브에이전트 컨텍스트 격리는 디스크에서 처리합니다.
 
 > `Companion` 폴더와 `Threads.md` / `Last-Session.md`를 쓰는 기존 vault도 변경 없이 동작합니다. 예전 이름은 자동 감지되어 그대로 유지됩니다.
 
@@ -117,8 +117,8 @@ flowchart TB
 실제 노트를 건드리지 않고, 포함된 가상 볼트([demo/README.md](../../demo/README.md))에서 CLI를 바로 체험해 보세요.
 
 ```sh
-git clone https://github.com/gok8lp/layered-agent-memory.git
-cd layered-agent-memory
+git clone https://github.com/gok8lp/layered-brain.git
+cd layered-brain
 ./install.sh
 HAFIZA_VAULT=$PWD/demo hafiza map
 ```
@@ -140,8 +140,8 @@ HAFIZA_VAULT=$PWD/demo hafiza handoff worker "review backup"
 요구 사항: Python 3.10+ (표준 라이브러리만 사용, pip 패키지 없음).
 
 ```sh
-git clone https://github.com/gok8lp/layered-agent-memory.git
-cd layered-agent-memory
+git clone https://github.com/gok8lp/layered-brain.git
+cd layered-brain
 ./install.sh --vault ~/notes [--systemd] [--claude-hooks]
 ```
 

@@ -1,6 +1,6 @@
 # Architecture
 
-`layered-agent-memory` is organized as small, single-purpose Python 3.10+ standard-library modules with plain-text Markdown/JSONL vault storage and local SQLite/JSON runtime state.
+`layered-brain` is organized as small, single-purpose Python 3.10+ standard-library modules with plain-text Markdown/JSONL vault storage and local SQLite/JSON runtime state.
 
 ## Modules (`hafiza/`)
 
