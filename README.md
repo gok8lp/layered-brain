@@ -155,6 +155,71 @@ cd layered-brain
 
 ---
 
+## Add-ons
+
+Both are optional. The core stays pure Python with no dependencies.
+
+### MCP server
+
+`mcp/brain_mcp.py` gives an agent four tools, so it can use the memory without shell access. It needs only Python and is copied by `./install.sh`. It reads the vault from `~/.config/hafiza/env`.
+
+| Tool | Does |
+|---|---|
+| `brain_search` | `facts search`: stored facts with source and date |
+| `brain_open` | `open`: one topic card in full |
+| `brain_write` | `write`: one sourced fact, stored as an unverified claim; texts with secrets are refused |
+| `brain_handoff` | `handoff`: short context packet for another agent |
+
+**Claude Code**
+
+```sh
+claude mcp add --scope user brain -- python3 ~/.local/share/layered-agent-memory/mcp/brain_mcp.py
+```
+
+**Codex** (`~/.codex/config.toml`)
+
+```toml
+[mcp_servers.brain]
+command = "python3"
+args = ["/home/me/.local/share/layered-agent-memory/mcp/brain_mcp.py"]
+```
+
+**Gemini CLI** (`~/.gemini/settings.json`)
+
+```json
+{
+  "mcpServers": {
+    "brain": {
+      "command": "python3",
+      "args": ["/home/me/.local/share/layered-agent-memory/mcp/brain_mcp.py"]
+    }
+  }
+}
+```
+
+### Semantic search with server-index-rag
+
+[server-index-rag](https://github.com/gok8lp/server-index-rag) searches by meaning with local [Ollama](https://ollama.com) embeddings. Index your vault once, then put the search command into `~/.config/hafiza/env`:
+
+```sh
+git clone https://github.com/gok8lp/server-index-rag.git && cd server-index-rag
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+.venv/bin/python sunucu_rag.py --db ~/.local/share/brain-rag.sqlite3 --no-ollama-baslat guncelle --kok ~/notes
+echo "HAFIZA_RAG_KOMUT=$PWD/.venv/bin/python $PWD/sunucu_rag.py --db $HOME/.local/share/brain-rag.sqlite3 --no-ollama-baslat ara" >> ~/.config/hafiza/env
+```
+
+Run the `guncelle` (update) line again when your notes change. From then on, a search that finds fewer than two facts adds hints. On the demo vault, which has no stored facts:
+
+```text
+$ hafiza facts search "restic offsite snapshots"
+Anlamca yakın notlar (RAG, olgu değil, kaynağı kontrol et):
+- vault/memory/Topics.md#2: backoff (`30s` base). - **Next step:** Wire `WorkManager` periodic constraint ...
+```
+
+The first line means "related notes (RAG, not facts, check the source)". `Topics.md#2` is the part of the file that holds the backup card; the preview shows how that part begins. This run used the offline stand-in model from server-index-rag's `examples/`, which matches words, not meaning. Results with a real embedding model will differ.
+
+---
+
 ## Commands
 
 Every command, subcommand, and flag works in both English and Turkish.

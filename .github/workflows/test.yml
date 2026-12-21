@@ -14,3 +14,4 @@ jobs:
       - run: git config --global user.email ci@example.com && git config --global user.name ci
       - run: python -m unittest discover -s hafiza -p 'test_*.py' -v
       - run: python -m unittest discover -s evals -p 'test_*.py' -v
+      - run: python -m unittest discover -s mcp -p 'test_*.py' -v

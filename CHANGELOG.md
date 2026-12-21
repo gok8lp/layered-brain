@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 — 2026-12-21
+
+- Optional MCP server `mcp/brain_mcp.py` (stdio, standard library only): `brain_search`, `brain_open`, `brain_write`, `brain_handoff`. It calls the `hafiza` command, so the secret filter and the write lock are the same. The core does not depend on it. `install.sh` copies it.
+- README: Add-ons section with a tested semantic-search setup (server-index-rag) and MCP configuration for Claude Code, Codex and Gemini CLI.
+
 ## 0.2.1 — 2026-12-21
 
 - The repository is now called `layered-brain` (before: `layered-agent-memory`). Old GitHub links redirect. The command is still `hafiza`, and the install folder is still `~/.local/share/layered-agent-memory`, so existing hooks and timers keep working.

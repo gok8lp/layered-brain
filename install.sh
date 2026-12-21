@@ -34,7 +34,7 @@ if [ "$UNINSTALL" = 1 ]; then
 fi
 
 mkdir -p "$DEST" "$(dirname "$BIN")" "$(dirname "$CONF")"
-cp -R "$SRC/hafiza" "$SRC/evals" "$DEST/"
+cp -R "$SRC/hafiza" "$SRC/evals" "$SRC/mcp" "$DEST/"
 printf '#!/bin/sh\nexec python3 "%s/hafiza/hafiza.py" "$@"\n' "$DEST" > "$BIN"
 chmod +x "$BIN"
 [ -f "$CONF" ] || cp "$SRC/env.example" "$CONF"
