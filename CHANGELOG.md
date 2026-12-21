@@ -3,6 +3,7 @@
 ## 0.2.1 — 2026-12-21
 
 - The repository is now called `layered-brain` (before: `layered-agent-memory`). Old GitHub links redirect. The command is still `hafiza`, and the install folder is still `~/.local/share/layered-agent-memory`, so existing hooks and timers keep working.
+- `install.sh --uninstall` only disables timers that are installed in the current `HOME`. Before, a trial run with a temporary `HOME` also stopped the timers of the real installation.
 
 ## 0.2.0 — 2026-12-21
 

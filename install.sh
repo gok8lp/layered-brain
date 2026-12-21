@@ -21,7 +21,11 @@ done
 command -v python3 >/dev/null || { echo "python3 (3.10+) is required" >&2; exit 1; }
 
 if [ "$UNINSTALL" = 1 ]; then
-  for u in hafiza-uyku.timer hafiza-sabah.timer hafiza-gozlem.timer hafiza-ram.timer; do systemctl --user disable --now "$u" 2>/dev/null || true; done
+  # Only timers installed in this HOME: systemctl talks to the user's real session even when HOME is a test folder.
+  for u in hafiza-uyku.timer hafiza-sabah.timer hafiza-gozlem.timer hafiza-ram.timer; do
+    [ -f "$HOME/.config/systemd/user/$u" ] || continue
+    systemctl --user disable --now "$u" 2>/dev/null || true
+  done
   rm -f "$HOME"/.config/systemd/user/hafiza-* "$BIN"
   rm -rf "$DEST"
   echo "Removed program files. Your notes, $CONF and ~/.local/state/hafiza were kept."
