@@ -75,6 +75,8 @@ def insan_mesaji_mi(kayit: dict[str, Any], metin: str) -> bool:
     """Yalnız insanın yazdığı kısa mesajlar ders adayı olabilir."""
     if kayit.get("isMeta") or kayit.get("isSidechain") or kayit.get("userType") not in (None, "external"):
         return False
+    if kayit.get("entrypoint") == "sdk-cli":  # `claude -p` ile lider→alt ajan istemi, insan değil (T2-F12)
+        return False
     temiz = metin.lstrip()
     return bool(temiz) and not temiz.startswith(_ENJEKTE)
 

@@ -4,14 +4,20 @@ Yalnız Python standart kütüphanesi.
 """
 from __future__ import annotations
 
+import contextlib
+import fcntl
 import hashlib
+import json
 import os
 import re
 import socket
+import stat
 import sys
+import tempfile
 from dataclasses import dataclass
 from datetime import date, datetime
 from pathlib import Path
+from typing import Iterator
 
 
 # Hafıza klasörü ve dosya adları. Her çift (yeni, eski): eski adlar yalnız geriye uyumluluk içindir;
@@ -123,11 +129,22 @@ TARIH = re.compile(r"\b(20\d\d)-(\d\d)-(\d\d)\b")
 AKTIF_BASLIK = AKTIF_BASLIKLAR[0]  # yeni dosyalar için; okuma iki başlığı da kabul eder
 # Sır kalıbı: "parola: x", "token=..." gibi değer taşıyan atamalar ve gerçek anahtar biçimleri.
 # "Veritabanı şifresi" gibi yapılacak iş cümleleri sır sayılmaz.
+# 2026-12-19 zor test (T4-05, T2-F08) dar ekleri: iyelik ekli atama ("parolası:"), *secret*_key,
+# Bearer, URL içi parola, iki noktasız "şifrem/şifresi X" (değer rakam + harf taşımalı; tırnak,
+# kesme ve parantez içermez: "disk şifresi (TPM2)", "şifresi 2026-12-19'da" sır değil), tırnaklı değer, PEM sonu.
 GIZLI = re.compile(
     r"(?i)((parola|şifre|sifre|password|passwd|token|api[_-]?key|secret)\s*[:=]\s*\S{4,}"
-    r"|BEGIN [A-Z ]*PRIVATE KEY|\bsk-[A-Za-z0-9_-]{16,}|\bgh[pousr]_[A-Za-z0-9]{20,}"
+    r"|\b(parola|şifre|sifre|password)(s[ıi]|m|n|n[ıi]z|m[ıi]z)?\s*[:=]\s*\S{4,}"
+    r"|secret[_a-z]*\s*[:=]\s*\S{4,}"
+    r"|\bBearer\s+[A-Za-z0-9._~+/=-]{16,}"
+    r"|://[^/\s:@]+:[^/\s@]{4,}@"
+    r"|\b(parola|şifre|sifre)(m|s[ıi]|n|n[ıi]z|m[ıi]z)?\s+[\"“]?(?=[^\s'’\"”()]*\d)(?=[^\s'’\"”()]*[A-Za-z])[^\s'’\"”()]{6,}"
+    r"|\b(parola|şifre|sifre|password)\w*\s+[\"“][^\"”\n]{4,}[\"”]"
+    r"|BEGIN [A-Z ]*PRIVATE KEY|(?-i:END [A-Z ]*PRIVATE KEY)|\bsk-[A-Za-z0-9_-]{16,}|\bgh[pousr]_[A-Za-z0-9]{20,}"
     r"|\bAKIA[0-9A-Z]{16}\b|\bxox[abp]-[A-Za-z0-9-]{10,})"
 )
+_PEM_BAS = re.compile(r"BEGIN [A-Z ]*PRIVATE KEY")
+_PEM_SON = re.compile(r"END [A-Z ]*PRIVATE KEY")
 
 
 @dataclass
@@ -192,6 +209,22 @@ def kartlari_birlestir(onsoz: str, kartlar: list[Kart], sonsoz: str) -> str:
     return onsoz.rstrip("\n") + "\n" + govde + ayrac + sonsoz
 
 
+def gizli_satirlari_sil(metin: str) -> str:
+    """GIZLI ile eşleşen satırları ve BEGIN…END PRIVATE KEY bloğunun tamamını (gövde dahil) düşürür.
+    END yoksa blok metnin sonuna kadar sürer."""
+    kalan: list[str] = []
+    blokta = False
+    for satir in metin.splitlines():
+        if _PEM_BAS.search(satir):
+            blokta = True
+        if blokta:
+            blokta = not _PEM_SON.search(satir)
+            continue
+        if not GIZLI.search(satir):
+            kalan.append(satir)
+    return "\n".join(kalan)
+
+
 def sha(metin: str) -> str:
     return hashlib.sha256(metin.encode("utf-8")).hexdigest()
 
@@ -208,24 +241,79 @@ def yedekle(yol: Path) -> Path:
     return hedef
 
 
+_kilit_derinligi = 0  # aynı süreçte iç içe yazim_kilidi çağrıları yeniden kilitlemez
+
+
+@contextlib.contextmanager
+def yazim_kilidi(bekle: bool = True) -> Iterator[bool]:
+    """Arşive ekleme ve boşaltma için süreçler arası tek kilit (DURUM/hafiza-yaz.lock, fcntl.flock).
+
+    T2-F00 (2026-12-19): kilitsiz oku-ekle-yaz eşzamanlı boşaltmada arşiv dosyalarını kesiyordu.
+    bekle=False ise kilit doluyken beklemez, False verir. Süreç ölünce kilidi çekirdek bırakır.
+    """
+    global _kilit_derinligi
+    if _kilit_derinligi:
+        _kilit_derinligi += 1
+        try:
+            yield True
+        finally:
+            _kilit_derinligi -= 1
+        return
+    yol = DURUM / "hafiza-yaz.lock"
+    yol.parent.mkdir(parents=True, exist_ok=True)
+    with open(yol, "a", encoding="utf-8") as dosya:
+        try:
+            fcntl.flock(dosya, fcntl.LOCK_EX if bekle else fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            yield False
+            return
+        _kilit_derinligi = 1
+        try:
+            yield True
+        finally:
+            _kilit_derinligi = 0
+
+
 def atomik_yaz(yol: Path, metin: str, beklenen_sha: str | None = None) -> None:
-    """Geçici dosyaya yazıp yerine taşır. beklenen_sha verilirse dosya arada değiştiyse durur."""
+    """Benzersiz adlı geçici dosyaya yazıp yerine taşır. beklenen_sha verilirse dosya arada değiştiyse durur.
+
+    Geçici ad süreç başına benzersizdir (`.<ad>.<rastgele>.hafiza-tmp`, kasa .gitignore'unda):
+    sabit ad eşzamanlı iki yazarda birinin dosyasını ötekinin boşaltmasına yol açıyordu (T2-F00).
+    Var olan dosyanın izinleri korunur; yeni dosya 644 olur."""
     if beklenen_sha is not None and yol.exists() and sha(yol.read_text(encoding="utf-8")) != beklenen_sha:
         raise RuntimeError(f"{yol.name} okunduktan sonra değişti; yazılmadı")
-    gecici = yol.with_name(f".{yol.name}.hafiza-tmp")
-    gecici.write_text(metin, encoding="utf-8")
-    os.replace(gecici, yol)
+    fd, gecici = tempfile.mkstemp(dir=yol.parent, prefix=f".{yol.name}.", suffix=".hafiza-tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(metin)
+        os.chmod(gecici, stat.S_IMODE(yol.stat().st_mode) if yol.exists() else 0o644)
+        os.replace(gecici, yol)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.unlink(gecici)
+        raise
+
+
+def _yeni_dosya_basi(yol: Path, baslik_satiri: str) -> str:
+    """Arşivde yeni açılan dosya private frontmatter ile başlar: bayat kartlar ve oturum geçmişi
+    hook bağlamına girmesin (T3-03/T4-09, hB-01; companion arşivlerinin biçimi)."""
+    if yol.parent != ARSIV:
+        return baslik_satiri
+    baslik = baslik_satiri.strip().lstrip("#").strip() or yol.stem
+    on = json.dumps({"kind": "note", "visibility": "private", "title": baslik}, ensure_ascii=False)
+    return f"---\n{on}\n---\n{baslik_satiri}"
 
 
 def sona_ekle(yol: Path, baslik_satiri: str, blok: str) -> Path:
-    """Dosyanın sonuna bloğu atomik ekler: yarıda kesilen yazım dosyayı bozmaz; aynı blok zaten
-    sondaysa (yeniden deneme) ikinci kez eklenmez."""
+    """Dosyanın sonuna bloğu atomik ve yazım kilidi altında ekler: yarıda kesilen yazım dosyayı
+    bozmaz, eşzamanlı yazar blok kaybettirmez; aynı blok zaten sondaysa ikinci kez eklenmez."""
     yol.parent.mkdir(parents=True, exist_ok=True)
-    onceki = yol.read_text(encoding="utf-8") if yol.exists() else baslik_satiri
-    blok = blok.strip("\n")
-    if onceki.rstrip("\n").endswith(blok):
-        return yol
-    atomik_yaz(yol, onceki.rstrip("\n") + "\n\n" + blok + "\n")
+    with yazim_kilidi():
+        onceki = yol.read_text(encoding="utf-8") if yol.exists() else _yeni_dosya_basi(yol, baslik_satiri)
+        blok = blok.strip("\n")
+        if onceki.rstrip("\n").endswith(blok):
+            return yol
+        atomik_yaz(yol, onceki.rstrip("\n") + "\n\n" + blok + "\n")
     return yol
 
 
@@ -248,6 +336,7 @@ def arsive_ekle(dosya_adi: str, baslik: str, metin: str, kimlik: str | None = No
     if kimlik is None:
         return sona_ekle(yol, f"# {Path(dosya_adi).stem}\n", f"## {baslik}\n{metin.rstrip()}")
     isaret = f"<!-- hafiza-uyku:{kimlik} -->"
-    if yol.exists() and isaret in yol.read_text(encoding="utf-8"):
-        return yol
-    return sona_ekle(yol, f"# {Path(dosya_adi).stem}\n", f"## {baslik}\n{isaret}\n{metin.rstrip()}")
+    with yazim_kilidi():  # kimlik denetimi ile ekleme arasında başka yazar araya girmesin
+        if yol.exists() and isaret in yol.read_text(encoding="utf-8"):
+            return yol
+        return sona_ekle(yol, f"# {Path(dosya_adi).stem}\n", f"## {baslik}\n{isaret}\n{metin.rstrip()}")

@@ -154,6 +154,16 @@ def bosalt(kuru: bool = False, esik: int = 85) -> str:
     izinli, neden = ortak.yazici_makine_mi()
     if not izinli and not kuru:
         return neden
+    if kuru:
+        return _bosalt(kuru=True, esik=esik)
+    # Tek boşaltma: eşzamanlı ikinci süreç beklemez, dosyalara dokunmadan çıkar (T2-F00).
+    with ortak.yazim_kilidi(bekle=False) as alindi:
+        if not alindi:
+            return "Atlandı: başka bir boşaltma sürüyor (hafiza-yaz kilidi dolu); dosyalara dokunulmadı."
+        return _bosalt(kuru=False, esik=esik)
+
+
+def _bosalt(kuru: bool, esik: int) -> str:
     asanlar = _asanlar(esik)
     if not asanlar:
         return "Eşik üstünde dosya yok; boşaltma gerekmedi."

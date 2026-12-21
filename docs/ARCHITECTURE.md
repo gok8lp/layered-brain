@@ -5,7 +5,7 @@
 ## Modules (`hafiza/`)
 
 - `hafiza/hafiza.py` — Unified CLI entrypoint, English-to-Turkish command/subcommand/flag alias translator, and module dispatcher.
-- `hafiza/ortak.py` — Shared vault/state path resolution, `~/.config/hafiza/env` loader, memory folder and file-name resolution (with legacy layout fallback), topic card parser, date extractor, secret regex filter, timestamped backups, and SHA-checked atomic writes.
+- `hafiza/ortak.py` — Shared vault/state path resolution, `~/.config/hafiza/env` loader, memory folder and file-name resolution (with legacy layout fallback), topic card parser, date extractor, secret regex filter (including whole PEM key blocks), timestamped backups, SHA-checked atomic writes with unique temp files, and a cross-process write lock (`fcntl.flock`) for archive appends, drains, and consolidation.
 - `hafiza/ram.py` — Measures `Topics.md` and `Sessions.md` character pressure against configured limits and triggers draining above the threshold (default 85%).
 - `hafiza/sayfala.py` — Pages oldest `Sessions.md` session cards verbatim into monthly archive files while keeping at least the two newest cards in RAM.
 - `hafiza/puan.py` — Scores `Topics.md` topic cards by recency (14-day half-life), 30-day usage frequency, open-work markers, and pinned status for greedy budget selection.
@@ -14,6 +14,7 @@
 - `hafiza/zaman.py` — Append-only bi-temporal fact store (`valid-from`/`valid-to`) supporting sourced writes, superseding updates, point-in-time queries, topic history, search, and `Topics.md` import.
 - `hafiza/kaynak.py` — Audits Markdown notes for bullet lines missing a `YYYY-MM-DD` date or source attribution.
 - `hafiza/pano.py` — Builds a ≤1.5k-char isolated handoff packet containing only relevant active facts and topic cards for another agent.
+- `hafiza/rag.py` — Optional semantic-search bridge, off by default. If `HAFIZA_RAG_KOMUT` is set, `facts search` and `handoff` call it only when keyword search finds fewer than two facts; errors and timeouts return nothing, and queries that look like secrets are never sent.
 - `hafiza/agirlik_veri.py` — Exports verified, secret-free active facts into chat-format JSONL for future LoRA experiments (does not train models).
 - `hafiza/gozlem.py` — Incrementally scans Claude Code, Codex, and Antigravity session logs into SQLite and renders token, cache, cost, skill, and tool-error reports.
 - `hafiza/isyeri.py` — Creates, lists, and safely closes/merges isolated per-agent git worktrees while preserving branches.

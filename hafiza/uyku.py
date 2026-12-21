@@ -20,7 +20,8 @@ import zaman
 _GIZLI = ortak.GIZLI
 _ETIKET_RE = re.compile(r"^\s*-\s+\*\*([^*\n:]+?)(?:\s*\([^)\n]*\))?(?::\*\*|\*\*:)\s*(.*)$")
 _ESKI_ADIM_RE = re.compile(r"\(\s*Eski adım:\s*[^)\n]*\)", re.IGNORECASE)
-_ONCEKI_RE = re.compile(r"\bÖnceki:\s*[^\n.]*\.?", re.IGNORECASE)
+# Önceki: cümlesi "nokta + boşluk", satır sonu ya da tablo çizgisinde biter; sürüm/URL içindeki nokta bitirmez (T2-F03).
+_ONCEKI_RE = re.compile(r"\bÖnceki:[^\n|]*?(?:\.(?=\s|\||$)|(?=\|)|$)", re.IGNORECASE)
 _WIKI_RE = re.compile(r"\[\[[^\]\n]+\]\]")
 _URL_RE = re.compile(r"https?://[^\s<>)\]`\"']+")
 _KOD_RE = re.compile(r"`[^`\n]+`")
@@ -74,16 +75,23 @@ def _kart_ayikla(kart: ortak.Kart) -> tuple[ortak.Kart, list[str], int]:
             continue
         guncel = satir
         for desen in (_ESKI_ADIM_RE, _ONCEKI_RE):
+            kod = [(m.start(), m.end()) for m in _KOD_RE.finditer(guncel)]
+
             def _ayir(eslesme: re.Match[str]) -> str:
                 nonlocal tasinan_satir
                 parca = eslesme.group(0).strip()
-                if not parca or _GIZLI.search(parca):
+                kodda = any(bas <= eslesme.start() < son for bas, son in kod)  # `...` kod parçası bozulmasın
+                if not parca or kodda or _GIZLI.search(parca):
                     return eslesme.group(0)
                 tasinan_satir += 1
                 ayiklananlar.append(parca)
                 return ""
             guncel = desen.sub(_ayir, guncel)
-        guncel = re.sub(r"[ \t]{2,}", " ", guncel).rstrip()
+        if guncel == satir:  # parça çıkmayan satır aynen kalır: girinti, hizalama, boş satır (T2-F02)
+            yeni_satirlar.append(satir)
+            continue
+        girinti = len(guncel) - len(guncel.lstrip())
+        guncel = guncel[:girinti] + re.sub(r"[ \t]{2,}", " ", guncel[girinti:]).rstrip()
         if guncel.strip() not in ("", "-"):
             yeni_satirlar.append(guncel)
 
@@ -226,8 +234,10 @@ def _planla(ham: str, bugun: date, hedef: int, model: str | None
     guncel = list(kartlar)
     uzunluk = lambda ks, so=sonsoz: len(ortak.kartlari_birlestir(onsoz, ks, so))  # noqa: E731
 
-    # 1) Kural aşaması
+    # 1) Kural aşaması (sabit kartlara dokunmaz: bayt bayt aynı kalır, T2-F02)
     for i, kart in enumerate(guncel):
+        if _sabit_mi(kart):
+            continue
         yeni_kart, ayiklananlar, adet = _kart_ayikla(kart)
         if adet:
             guncel[i] = yeni_kart
@@ -292,6 +302,14 @@ def _konular_yaz(yeni: str, beklenen: str) -> str:
 
 
 def calistir(kuru: bool = False, model: str | None = None, hedef: int | None = None) -> dict[str, int]:
+    """Konu dosyasını yazım kilidi altında hedefe indirir (kuru koşu kilit almaz); bkz. _calistir."""
+    if kuru:
+        return _calistir(kuru=True, model=model, hedef=hedef)
+    with ortak.yazim_kilidi():
+        return _calistir(kuru=False, model=model, hedef=hedef)
+
+
+def _calistir(kuru: bool, model: str | None, hedef: int | None) -> dict[str, int]:
     """Konu dosyasını hedefe indirir. Yazma sırası: önce arşiv, sonra konu dosyası (SHA korumalı).
 
     Çakışmada (başka oturum yazdı) yeniden okur ve yeniden planlar; model yalnız ilk denemede.

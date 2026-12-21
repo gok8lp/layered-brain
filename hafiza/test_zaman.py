@@ -105,6 +105,32 @@ class ZamanTestleri(unittest.TestCase):
                 zaman.ekle(konu, metin, kay, yazan)
         self.assertFalse((self.vault / "knowledge" / "zaman-grafigi.jsonl").exists())
 
+    def test_gizli_reddi_genis_kaliplar(self) -> None:
+        """T4-05 / T2-F08: iki noktasız ve iyelik ekli parola, URL içi parola, Bearer, secret anahtarı."""
+        sahte = "sahte-Kx9Qm2Lp7Tz"
+        ornekler = [
+            f"Sunucunun parolası: {sahte}",
+            f"aws_secret_access_key = {sahte}",
+            "Authorization: Bearer sahteeyJhbGciOiJIUzI1NiJ9.abcDEF123456",
+            f"https://kullanici:{sahte}@ornek.test/repo.git",
+            f"şifrem {sahte}",
+            f'parola "{sahte}"',
+            f"Modemin şifresi {sahte} olarak değişti",
+            "-----END RSA PRIVATE KEY-----",
+        ]
+        for metin in ornekler:
+            with self.assertRaises(ValueError, msg=metin):
+                zaman.ekle("Konu", metin, "kaynak.md", "claude")
+        self.assertFalse((self.vault / "knowledge" / "zaman-grafigi.jsonl").exists())
+
+    def test_gizli_olmayan_cumleler_yazilir(self) -> None:
+        """Yapılacak iş cümleleri ve sürüm adları sır sayılmaz (yanlış pozitif 0)."""
+        for metin in ["Veritabanı şifresi değiştirilecek", "disk şifresi (TPM2) ile açılıyor",
+                      "parola sıfırlama 2026-12-19'da", "şifresi 2026-12-19'da değişti",
+                      "Bearer token kullanılıyor", "ssh://git@github.com/x/y.git adresi"]:
+            zaman.ekle("Konu " + metin[:6], metin, "kaynak.md", "claude")
+        self.assertEqual(len(zaman.yukle()), 6)
+
     def test_ara_aktif_onceligi_ve_bozuk_satir_atlama(self) -> None:
         """ara aktif olguları önce döndürür; yukle bozuk JSONL satırlarını atlar."""
         o1 = zaman.ekle("Şehir", "Ankara eski kayıt", "sehir.md", "claude", baslangic="2026-10-01")

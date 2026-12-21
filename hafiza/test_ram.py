@@ -4,6 +4,7 @@ from __future__ import annotations
 import importlib
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -150,6 +151,35 @@ class TestRam(unittest.TestCase):
             self.assertIn(ortak.TOPICS.name, ram.uyari(esik=85))
             ortak.TOPICS.write_text("a" * (tetik - 1), encoding="utf-8")
             self.assertEqual(ram.uyari(esik=85), "")
+
+    def test_sayfala_yeni_ay_dosyasi_private(self) -> None:
+        """hB-01: sayfalamanın açtığı yeni aylık arşiv private frontmatter taşır."""
+        import sayfala
+
+        importlib.reload(sayfala)
+        self._last_session_yaz(6)
+        sayfala.sayfala(hedef=2100)
+        arsiv = ortak.oturum_arsiv_yolu("2026-11").read_text(encoding="utf-8")
+        self.assertTrue(arsiv.startswith('---\n{"kind": "note", "visibility": "private"'), arsiv[:80])
+
+    def test_bosalt_baska_bosaltma_surerken_atlar(self) -> None:
+        """T2-F00: yazım kilidi başka süreçteyse boşaltma dosyalara dokunmadan atlanır."""
+        kilit = ortak.DURUM / "hafiza-yaz.lock"
+        kilit.parent.mkdir(parents=True, exist_ok=True)
+        kod = "import fcntl,sys,time; f=open(sys.argv[1],'a'); fcntl.flock(f, fcntl.LOCK_EX); print('hazir', flush=True); time.sleep(30)"
+        tutucu = subprocess.Popen([sys.executable, "-c", kod, str(kilit)], stdout=subprocess.PIPE, text=True)
+        try:
+            self.assertEqual(tutucu.stdout.readline().strip(), "hazir")
+            last = self._last_session_yaz(6)
+            with mock.patch.object(ortak, "yazici_makine_mi", return_value=(True, "")):
+                rapor = ram.bosalt(kuru=False)
+            self.assertIn("başka bir boşaltma sürüyor", rapor)
+            self.assertEqual(ortak.SESSIONS.read_text(encoding="utf-8"), last)
+        finally:
+            tutucu.kill()
+            tutucu.wait()
+            tutucu.stdout.close()
+
 
 if __name__ == "__main__":
     unittest.main()

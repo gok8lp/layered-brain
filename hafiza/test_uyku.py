@@ -513,5 +513,45 @@ class TestUyku(unittest.TestCase):
         self.assertEqual(sonuc["model_kabul"], 0)
 
 
+class TestKuralAsamasi(unittest.TestCase):
+    """T2-F02 / T2-F03: kural aşaması sabit kartı ve dokunmadığı satırları değiştirmez."""
+
+    _GIRINTILI = ("- **Durum:** iş. (Eski adım: eski iş)\n"
+                  "    - daha derin\n\n"
+                  "kod    hizalı    sütun\n"
+                  "-\n"
+                  "| a  | b  |")
+
+    def test_sabit_ve_kocluk_karti_bayt_bayt_ayni(self) -> None:
+        for baslik in ("Girintili kart [sabit]", "Pinned card [pinned]"):
+            kart = ortak.Kart(baslik, self._GIRINTILI)
+            ham = f"# Topics\n\n## Active Topics\n{kart.metin()}"
+            yeni, kayitlar, sonuc = uyku._planla(ham, uyku.date(2026, 12, 19), 10, None)
+            self.assertIn(kart.metin(), yeni, baslik)
+            self.assertEqual(sonuc["tasinan_satir"], 0, baslik)
+            self.assertEqual(kayitlar, [], baslik)
+
+    def test_yalniz_parca_cikan_satir_degisir(self) -> None:
+        kart, ayiklanan, adet = uyku._kart_ayikla(ortak.Kart("Konu", self._GIRINTILI))
+        self.assertEqual(adet, 1)
+        self.assertEqual(ayiklanan, ["(Eski adım: eski iş)"])
+        self.assertEqual(kart.govde, self._GIRINTILI.replace(" (Eski adım: eski iş)", ""))
+
+    def _onceki(self, satir: str) -> tuple[str, list[str]]:
+        kart, ayiklanan, _ = uyku._kart_ayikla(ortak.Kart("K", satir))
+        return kart.govde, ayiklanan
+
+    def test_onceki_ilk_noktada_kesilmez(self) -> None:
+        self.assertEqual(self._onceki("- 3.28.0 kuruldu. Önceki: 3.23.0 sürümü sorunluydu"),
+                         ("- 3.28.0 kuruldu.", ["Önceki: 3.23.0 sürümü sorunluydu"]))
+        self.assertEqual(self._onceki("- Önceki: https://example.com/a.html adresi taşındı. Yeni adres hazır."),
+                         ("- Yeni adres hazır.", ["Önceki: https://example.com/a.html adresi taşındı."]))
+        self.assertEqual(self._onceki("- Aktif. Önceki: 2026-10-01 eski kurulum."),
+                         ("- Aktif.", ["Önceki: 2026-10-01 eski kurulum."]))
+
+    def test_onceki_kod_parcasinda_dokunulmaz(self) -> None:
+        self.assertEqual(self._onceki("- yol `~/x/Önceki: a.b` duruyor"), ("- yol `~/x/Önceki: a.b` duruyor", []))
+
+
 if __name__ == "__main__":
     unittest.main()

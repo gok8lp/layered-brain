@@ -327,8 +327,15 @@ def main(argv: list[str] | None = None) -> int:
             for o in gecmis(args.konu):
                 print(alinti(o))
         elif args.komut == "ara":
-            for o in ara(" ".join(args.sorgu)):
+            bulunan = ara(" ".join(args.sorgu))
+            for o in bulunan:
                 print(alinti(o))
+            if len(bulunan) < 2:  # kelime araması zayıf: ayarlıysa anlamsal aramaya da sor
+                import rag
+                ek = rag.ara(" ".join(args.sorgu))
+                if ek:
+                    print("Anlamca yakın notlar (RAG, olgu değil, kaynağı kontrol et):")
+                    print("\n".join(f"- {s}" for s in ek))
         elif args.komut == "ice-aktar":
             sayi = ice_aktar_konular(args.yollar or None)
             print(f"{sayi} yeni olgu eklendi.")

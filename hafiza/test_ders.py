@@ -147,6 +147,20 @@ class TestDers(unittest.TestCase):
         self.assertTrue(all(len(a.alinti) <= 80 for a in liste))
         self.assertEqual(ders.sayi(gun=2), 4)
 
+    def test_sdk_cli_otomatik_oturum_aday_olmaz(self) -> None:
+        """T2-F12: entrypoint sdk-cli (lider→alt ajan istemi) kullanıcı düzeltmesi sayılmaz."""
+        bugun = ortak.simdi().date().isoformat()
+        ortak_alan = {"type": "user", "sessionId": "oturumsdk1", "userType": "external", "isSidechain": False,
+                      "timestamp": f"{bugun}T09:00:00+03:00"}
+        self._claude_log_yaz("sdk.jsonl", [
+            {**ortak_alan, "uuid": "s1", "entrypoint": "sdk-cli",
+             "message": {"role": "user", "content": "Sakın canlı kasaya yazma, her zaman yedek al."}},
+            {**ortak_alan, "uuid": "s2", "entrypoint": "claude-desktop",
+             "message": {"role": "user", "content": "Hayır, bundan sonra raporu Türkçe yaz."}},
+        ])
+        liste = ders.adaylar(gun=2)
+        self.assertEqual([a.alinti for a in liste], ["Hayır, bundan sonra raporu Türkçe yaz."])
+
     def test_yaz_kabul_ve_reddet(self) -> None:
         """yaz dosyayı üretir; kabul dersler.md'ye yazar; kabul/reddet durumu günceller."""
         bugun = ortak.simdi().date().isoformat()

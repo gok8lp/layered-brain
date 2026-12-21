@@ -129,6 +129,9 @@ def paket(gorev: str, alici: str, butce: int = 1500) -> str:
 
     _bolum_ekle("## İlgili güncel olgular", olgu_satirlari)
     _bolum_ekle("## İlgili aktif konular", kart_satirlari)
+    if len(olgu_satirlari) < 2:  # kelimeyle az olgu bulundu: ayarlıysa anlamsal arama
+        import rag
+        _bolum_ekle("## Anlamca ilgili notlar (RAG)", [f"- {s}" for s in rag.ara(temiz_gorev, limit=3, en_uzun=140)])
 
     if toplam + len(ayrinti_satiri) + 2 <= butce:
         cikti_satirlari.append("")
